@@ -14,7 +14,6 @@ class PedidoRepositoryTest {
     @Test
     void deveCancelarPedidoEDevolverEstoque() throws SQLException {
 
-        // Arrange: registra um pedido com 3 unidades do produto 1
         int quantidade = 3;
         int estoqueAntes = repository.consultarEstoque(1);
 
@@ -23,25 +22,21 @@ class PedidoRepositoryTest {
                 List.of(new ItemPedido(1, quantidade))
         );
 
-        // Act: cancela o pedido
         repository.cancelarPedido(idPedido);
 
-        // Assert: verifica a devolução do estoque
         int estoqueDepois = repository.consultarEstoque(1);
 
         assertEquals(
                 estoqueAntes,
-                estoqueDepois - quantidade,
-                "O estoque deve ser devolvido corretamente."
+                estoqueDepois,
+                "O estoque deve voltar ao valor anterior ao pedido."
         );
 
-        // Verifica se o pedido foi removido
         assertTrue(
                 repository.buscarPorId(idPedido).isEmpty(),
                 "O pedido deve ser removido."
         );
 
-        // Verifica se os itens também foram removidos
         assertTrue(
                 repository.listarItensDoPedido(idPedido).isEmpty(),
                 "Os itens do pedido devem ser removidos."
@@ -51,7 +46,6 @@ class PedidoRepositoryTest {
     @Test
     void deveLancarExcecaoAoCancelarPedidoInexistente() {
 
-        // Act + Assert
         assertThrows(
                 PedidoNaoEncontradoException.class,
                 () -> repository.cancelarPedido(-1)
